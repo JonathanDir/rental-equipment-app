@@ -1,0 +1,9 @@
+<!-- gate-1:start -->
+## gate-1
+
+- **Ringkasan fitur:** daftar dan detail alat, tambah alat dengan validasi, formulir penyewaan dengan hitung total, serta perubahan status tersedia/disewa.
+- **Keputusan teknis:** data dipisah dalam `EquipmentRepository` dan disimpan sementara di memori; `Navigator` mengelola alur; `setState` memperbarui daftar; `LayoutBuilder` memilih daftar satu kolom, grid, atau master-detail berdasarkan lebar.
+- **Deklarasi AI:** AI digunakan untuk membantu merancang dan menyunting kode, dokumentasi, serta langkah pemeriksaan. Saya akan meninjau dan menjelaskan bagian aplikasi sebelum demo.
+- **Video demo 5 menit (YouTube unlisted):** BELUM DIUNGGAH — ganti baris ini dengan tautan video sebelum pengumpulan.
+
+<!-- gate-1:end -->

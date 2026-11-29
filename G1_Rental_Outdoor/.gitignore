@@ -1,0 +1,10 @@
+# Flutter
+.dart_tool/
+.flutter_temp/
+.packages
+build/
+.flutter-plugins*
+local.properties
+.idea/
+.vscode/
+*.iml
