@@ -18,7 +18,8 @@ class EquipmentListScreen extends StatefulWidget {
 class _EquipmentListScreenState extends State<EquipmentListScreen> {
   final EquipmentRepository _repository = EquipmentRepository();
   final TextEditingController _searchController = TextEditingController();
-  String? _selectedId = 'EQ-001';
+  final GlobalKey _catalogKey = GlobalKey();
+  final GlobalKey _howToKey = GlobalKey();
   String _query = '';
   String _category = 'Semua';
 
@@ -28,22 +29,14 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
       ];
 
   List<Equipment> get _visibleItems => _repository.items.where((item) {
-        final matchesCategory =
-            _category == 'Semua' || item.category == _category;
-        final search = _query.trim().toLowerCase();
-        final matchesQuery = search.isEmpty ||
-            item.name.toLowerCase().contains(search) ||
-            item.category.toLowerCase().contains(search) ||
-            item.description.toLowerCase().contains(search);
+        final matchesCategory = _category == 'Semua' || item.category == _category;
+        final query = _query.trim().toLowerCase();
+        final matchesQuery = query.isEmpty ||
+            item.name.toLowerCase().contains(query) ||
+            item.category.toLowerCase().contains(query) ||
+            item.description.toLowerCase().contains(query);
         return matchesCategory && matchesQuery;
       }).toList();
-
-  Equipment? get _selectedEquipment {
-    for (final item in _visibleItems) {
-      if (item.id == _selectedId) return item;
-    }
-    return null;
-  }
 
   @override
   void dispose() {
@@ -56,7 +49,15 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
       MaterialPageRoute(builder: (_) => EquipmentDetailScreen(equipment: item)),
     );
     if (!mounted || booking == null) return;
-    _completeBooking(booking);
+    _repository.markUnavailable(booking.equipmentId);
+    setState(() {});
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Penyewaan dicatat · ${booking.customerName} · ${booking.nights} malam · ${formatRupiah(booking.totalPrice)}',
+        ),
+      ),
+    );
   }
 
   Future<void> _addEquipment() async {
@@ -66,30 +67,35 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
     if (!mounted || item == null) return;
     setState(() {
       _repository.add(item);
-      _selectedId = item.id;
       _category = 'Semua';
       _query = '';
       _searchController.clear();
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${item.name} ditambahkan ke daftar.')),
+      SnackBar(content: Text('${item.name} ditambahkan ke katalog.')),
     );
   }
 
-  void _completeBooking(RentalBooking booking) {
-    _repository.markUnavailable(booking.equipmentId);
-    setState(() => _selectedId = booking.equipmentId);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Penyewaan dicatat · ${booking.customerName} · ${booking.days} hari · ${formatRupiah(booking.totalPrice)}',
-        ),
-      ),
-    );
+  void _scrollToCatalog() {
+    _scrollTo(_catalogKey);
+  }
+
+  void _scrollToHowTo() => _scrollTo(_howToKey);
+
+  void _scrollTo(GlobalKey key) {
+    final target = key.currentContext;
+    if (target != null) {
+      Scrollable.ensureVisible(
+        target,
+        duration: const Duration(milliseconds: 300),
+        alignment: 0.08,
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final wideAppBar = MediaQuery.sizeOf(context).width >= 600;
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 72,
@@ -106,23 +112,21 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
           ),
           const SizedBox(width: 12),
           Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('Rimba Rental',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w700)),
-                Text('PERLENGKAPAN OUTDOOR',
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelSmall
-                        ?.copyWith(letterSpacing: 1.1)),
-              ]),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Rimba Rental', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+              Text('PERLENGKAPAN OUTDOOR', style: Theme.of(context).textTheme.labelSmall?.copyWith(letterSpacing: 1.1)),
+            ],
+          ),
         ]),
         actions: [
-          if (MediaQuery.sizeOf(context).width >= 600)
+          if (MediaQuery.sizeOf(context).width >= 1024) ...[
+            TextButton(onPressed: _scrollToCatalog, child: const Text('Katalog')),
+            TextButton(onPressed: _scrollToHowTo, child: const Text('Cara sewa')),
+            const SizedBox(width: 10),
+          ],
+          if (wideAppBar)
             Padding(
               padding: const EdgeInsets.only(right: 20),
               child: FilledButton.tonalIcon(
@@ -141,221 +145,303 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
       ),
       body: SafeArea(
         top: false,
-        child: LayoutBuilder(builder: (context, constraints) {
-          if (constraints.maxWidth >= 1024) return _buildWide();
-          return _buildCompact(constraints.maxWidth >= 600);
-        }),
+        child: LayoutBuilder(
+          builder: (context, constraints) => _buildCatalog(constraints.maxWidth),
+        ),
       ),
     );
   }
 
-  Widget _buildCompact(bool tablet) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1080),
-        child: _buildListPane(tablet: tablet, widePane: false),
-      ),
-    );
-  }
-
-  Widget _buildWide() {
-    final selected = _selectedEquipment;
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1480),
-        child: Row(children: [
-          SizedBox(
-              width: 440, child: _buildListPane(tablet: false, widePane: true)),
-          const VerticalDivider(width: 1),
-          Expanded(
-            child: selected == null
-                ? const _DetailPlaceholder()
-                : EquipmentDetailContent(
-                    key: ValueKey(selected.id),
-                    equipment: selected,
-                    onBooked: _completeBooking,
-                  ),
-          ),
-        ]),
-      ),
-    );
-  }
-
-  Widget _buildListPane({required bool tablet, required bool widePane}) {
+  Widget _buildCatalog(double width) {
     final items = _visibleItems;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(
-        padding:
-            EdgeInsets.fromLTRB(widePane ? 22 : 24, 24, widePane ? 22 : 24, 0),
-        child: const _PageIntro(),
-      ),
-      Padding(
-        padding:
-            EdgeInsets.fromLTRB(widePane ? 22 : 24, 18, widePane ? 22 : 24, 0),
-        child: TextField(
-          controller: _searchController,
-          onChanged: (value) => setState(() => _query = value),
-          decoration: InputDecoration(
-            hintText: 'Cari perlengkapan',
-            prefixIcon: const Icon(Icons.search),
-            suffixIcon: _query.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: 'Hapus pencarian',
-                    onPressed: () {
-                      _searchController.clear();
-                      setState(() => _query = '');
-                    },
-                    icon: const Icon(Icons.close),
+    final columns = width >= 1320 ? 4 : width >= 1024 ? 3 : width >= 600 ? 2 : 1;
+    final pagePadding = width < 600 ? 16.0 : width < 1024 ? 24.0 : 36.0;
+    final itemExtent = columns == 1 ? 350.0 : 390.0;
+
+    return SingleChildScrollView(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1480),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(pagePadding, 22, pagePadding, 28),
+                child: _HeroBanner(
+                  height: width < 600 ? 235 : 270,
+                  onCatalogTap: _scrollToCatalog,
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: pagePadding),
+                child: _CatalogToolbar(
+                  itemCount: items.length,
+                  totalCount: _repository.items.length,
+                  controller: _searchController,
+                  query: _query,
+                  onQueryChanged: (value) => setState(() => _query = value),
+                  onClearSearch: () {
+                    _searchController.clear();
+                    setState(() => _query = '');
+                  },
+                ),
+              ),
+              SizedBox(
+                height: 58,
+                child: ListView.separated(
+                  padding: EdgeInsets.fromLTRB(pagePadding, 14, pagePadding, 4),
+                  scrollDirection: Axis.horizontal,
+                  itemCount: _categories.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (context, index) {
+                    final category = _categories[index];
+                    return ChoiceChip(
+                      label: Text(category),
+                      selected: _category == category,
+                      onSelected: (_) => setState(() => _category = category),
+                    );
+                  },
+                ),
+              ),
+              Padding(
+                key: _catalogKey,
+                padding: EdgeInsets.fromLTRB(pagePadding, 18, pagePadding, 8),
+                child: Row(children: [
+                  Expanded(
+                    child: Text(
+                      _query.isEmpty && _category == 'Semua' ? 'Katalog perlengkapan' : 'Hasil pencarian',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                    ),
                   ),
-            filled: true,
-            fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
-            border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide.none),
+                  Text('${items.length} dari ${_repository.items.length} alat', style: Theme.of(context).textTheme.bodyMedium),
+                ]),
+              ),
+              if (items.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(48),
+                  child: Column(children: [
+                    Icon(Icons.search_off, size: 38),
+                    SizedBox(height: 12),
+                    Text('Perlengkapan tidak ditemukan'),
+                    SizedBox(height: 4),
+                    Text('Coba kata kunci atau kategori lain.'),
+                  ]),
+                )
+              else
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(pagePadding - 8, 4, pagePadding - 8, 44),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    mainAxisExtent: itemExtent,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                  ),
+                  itemCount: items.length,
+                  itemBuilder: (context, index) => EquipmentCard(
+                    equipment: items[index],
+                    onTap: () => _openDetail(items[index]),
+                  ),
+                ),
+              Padding(
+                key: _howToKey,
+                padding: EdgeInsets.fromLTRB(pagePadding, 12, pagePadding, 36),
+                child: _HowToRent(width: width),
+              ),
+              const _SiteFooter(),
+            ],
           ),
         ),
       ),
-      SizedBox(
-        height: 56,
-        child: ListView.separated(
-          padding: EdgeInsets.fromLTRB(
-              widePane ? 22 : 24, 12, widePane ? 22 : 24, 4),
-          scrollDirection: Axis.horizontal,
-          itemCount: _categories.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 8),
-          itemBuilder: (context, index) {
-            final category = _categories[index];
-            return ChoiceChip(
-              label: Text(category),
-              selected: _category == category,
-              onSelected: (_) => setState(() => _category = category),
-            );
-          },
-        ),
-      ),
-      Padding(
-        padding:
-            EdgeInsets.fromLTRB(widePane ? 22 : 24, 8, widePane ? 22 : 24, 8),
-        child: Row(children: [
-          Expanded(
-            child: Text(
-              _query.isEmpty && _category == 'Semua'
-                  ? 'Semua perlengkapan'
-                  : 'Hasil pencarian',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w600),
-            ),
-          ),
-          Text('${items.length} item',
-              style: Theme.of(context).textTheme.labelLarge),
-        ]),
-      ),
-      Expanded(
-        child: items.isEmpty
-            ? const _EmptyResults()
-            : tablet
-                ? GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(20, 2, 20, 20),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      mainAxisExtent: 240,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 4,
-                    ),
-                    itemCount: items.length,
-                    itemBuilder: (context, index) => EquipmentCard(
-                      equipment: items[index],
-                      onTap: () => _openDetail(items[index]),
-                    ),
-                  )
-                : ListView.builder(
-                    padding: EdgeInsets.fromLTRB(
-                        widePane ? 18 : 20, 2, widePane ? 18 : 20, 20),
-                    itemCount: items.length,
-                    itemBuilder: (context, index) => EquipmentCard(
-                      equipment: items[index],
-                      selected: widePane && items[index].id == _selectedId,
-                      onTap: () {
-                        if (widePane) {
-                          setState(() => _selectedId = items[index].id);
-                        } else {
-                          _openDetail(items[index]);
-                        }
-                      },
-                    ),
-                  ),
-      ),
-    ]);
+    );
   }
 }
 
-class _PageIntro extends StatelessWidget {
-  const _PageIntro();
+class _HeroBanner extends StatelessWidget {
+  const _HeroBanner({required this.height, required this.onCatalogTap});
+  final double height;
+  final VoidCallback onCatalogTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(
-        'PERLENGKAPAN PILIHAN',
-        style: theme.textTheme.labelMedium?.copyWith(
-          letterSpacing: 1.2,
-          fontWeight: FontWeight.w700,
-          color: theme.colorScheme.primary,
-        ),
+    final colors = Theme.of(context).colorScheme;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: SizedBox(
+        height: height,
+        child: Stack(fit: StackFit.expand, children: [
+          Image.asset('assets/images/hero-camp.jpg', fit: BoxFit.cover),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [Color(0xD90F2118), Color(0x9012261C), Color(0x1012261C)],
+                stops: [0, 0.58, 1],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(26, 24, 26, 24),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 550),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('PERLENGKAPAN UNTUK PERJALANAN', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Colors.white, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Lebih siap menjelajah.',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.headlineLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w700, height: 1.05),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Sewa perlengkapan outdoor pilihanmu, tanpa perlu membeli semuanya.',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Colors.white.withValues(alpha: 0.92)),
+                    ),
+                    const SizedBox(height: 18),
+                    FilledButton.tonal(
+                      style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: colors.primary),
+                      onPressed: onCatalogTap,
+                      child: const Text('Lihat perlengkapan'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ]),
       ),
-      const SizedBox(height: 6),
-      Text(
-        'Siapkan perjalananmu.',
-        style: theme.textTheme.headlineSmall
-            ?.copyWith(fontWeight: FontWeight.w700),
-      ),
-      const SizedBox(height: 4),
-      Text(
-        'Pilih alat yang dibutuhkan. Harga sewa dihitung per hari.',
-        style: theme.textTheme.bodyMedium
-            ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-      ),
-    ]);
+    );
   }
 }
 
-class _EmptyResults extends StatelessWidget {
-  const _EmptyResults();
+class _CatalogToolbar extends StatelessWidget {
+  const _CatalogToolbar({
+    required this.itemCount,
+    required this.totalCount,
+    required this.controller,
+    required this.query,
+    required this.onQueryChanged,
+    required this.onClearSearch,
+  });
+
+  final int itemCount;
+  final int totalCount;
+  final TextEditingController controller;
+  final String query;
+  final ValueChanged<String> onQueryChanged;
+  final VoidCallback onClearSearch;
 
   @override
-  Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.search_off,
-                size: 34,
-                color: Theme.of(context).colorScheme.onSurfaceVariant),
-            const SizedBox(height: 10),
-            Text('Perlengkapan tidak ditemukan',
-                style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 4),
-            const Text('Coba kata kunci atau kategori lain.'),
-          ]),
-        ),
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
+        final search = SizedBox(
+          width: constraints.maxWidth >= 760 ? 360 : double.infinity,
+          child: TextField(
+            controller: controller,
+            onChanged: onQueryChanged,
+            decoration: InputDecoration(
+              hintText: 'Cari perlengkapan',
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: query.isEmpty
+                  ? null
+                  : IconButton(tooltip: 'Hapus pencarian', onPressed: onClearSearch, icon: const Icon(Icons.close)),
+            ),
+          ),
+        );
+        final heading = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Cari perlengkapanmu', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 3),
+          Text('$itemCount alat tampil · $totalCount dalam katalog', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        ]);
+        if (constraints.maxWidth >= 760) {
+          return Row(children: [Expanded(child: heading), search]);
+        }
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [heading, const SizedBox(height: 12), search]);
+      });
+}
+
+class _SiteFooter extends StatelessWidget {
+  const _SiteFooter();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      color: const Color(0xFFE9ECE6),
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      child: Row(children: [
+        Icon(Icons.terrain, color: colors.primary),
+        const SizedBox(width: 10),
+        Expanded(child: Text('Rimba Rental · Perlengkapan outdoor untuk perjalananmu', style: Theme.of(context).textTheme.bodySmall)),
+        Text('Data contoh', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+      ]),
+    );
+  }
+}
+
+class _HowToRent extends StatelessWidget {
+  const _HowToRent({required this.width});
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Cara sewa', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 5),
+          Text('Tiga langkah sederhana untuk menyiapkan perlengkapan.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          const SizedBox(height: 16),
+          GridView.count(
+            crossAxisCount: width >= 760 ? 3 : 1,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: width >= 760 ? 2.4 : 4.6,
+            children: const [
+              _HowToCard(number: '01', title: 'Pilih alat', description: 'Cari perlengkapan dan periksa detailnya.'),
+              _HowToCard(number: '02', title: 'Isi data sewa', description: 'Masukkan nama dan jumlah malam.'),
+              _HowToCard(number: '03', title: 'Konfirmasi', description: 'Perkiraan biaya tampil sebelum konfirmasi.'),
+            ],
+          ),
+        ],
       );
 }
 
-class _DetailPlaceholder extends StatelessWidget {
-  const _DetailPlaceholder();
+class _HowToCard extends StatelessWidget {
+  const _HowToCard({required this.number, required this.title, required this.description});
+  final String number;
+  final String title;
+  final String description;
 
   @override
-  Widget build(BuildContext context) => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.backpack_outlined,
-              size: 48, color: Theme.of(context).colorScheme.outline),
-          const SizedBox(height: 12),
-          Text('Pilih alat untuk melihat detail',
-              style: Theme.of(context).textTheme.titleMedium),
-        ]),
-      );
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Row(children: [
+        Text(number, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: colors.primary, fontWeight: FontWeight.w700)),
+        const SizedBox(width: 12),
+        Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 2),
+          Text(description, maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
+        ])),
+      ]),
+    );
+  }
 }

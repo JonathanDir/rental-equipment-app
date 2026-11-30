@@ -19,3 +19,11 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/hero-camp.jpg
+    - assets/images/tent.jpg
+    - assets/images/carrier.jpg
+    - assets/images/stove.jpg
+    - assets/images/sleeping-bag.jpg
+    - assets/images/mat.jpg
+    - assets/images/headlamp.jpg

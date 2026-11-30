@@ -3,10 +3,13 @@ import 'package:flutter/material.dart';
 import '../models/equipment.dart';
 
 const _categories = [
-  'Camping',
-  'Tas Gunung',
-  'Peralatan Masak',
+  'Tenda',
+  'Tas',
+  'Sleeping Bag',
+  'Kompor',
+  'Matras',
   'Penerangan',
+  'Peralatan Masak',
   'Lainnya'
 ];
 
@@ -37,7 +40,7 @@ class _AddEquipmentScreenState extends State<AddEquipmentScreen> {
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       name: _nameController.text.trim(),
       category: _category,
-      dailyRate: double.parse(_priceController.text.trim()),
+      nightlyRate: double.parse(_priceController.text.trim()),
       isAvailable: true,
       description: _descriptionController.text.trim(),
     ));
@@ -95,7 +98,7 @@ class _AddEquipmentScreenState extends State<AddEquipmentScreen> {
                     TextFormField(
                         controller: _priceController,
                         decoration: const InputDecoration(
-                            labelText: 'Harga sewa per hari',
+                            labelText: 'Harga sewa per malam',
                             prefixText: 'Rp ',
                             prefixIcon: Icon(Icons.payments_outlined),
                             border: OutlineInputBorder()),

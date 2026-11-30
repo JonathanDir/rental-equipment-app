@@ -23,7 +23,7 @@ class EquipmentDetailScreen extends StatelessWidget {
       );
 }
 
-/// Konten detail yang sama dipakai di layar ponsel dan panel layar lebar.
+/// Konten layar detail perlengkapan.
 class EquipmentDetailContent extends StatelessWidget {
   const EquipmentDetailContent({
     super.key,
@@ -59,7 +59,7 @@ class EquipmentDetailContent extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 22, 24, 28),
           children: [
-            _EquipmentArtwork(category: equipment.category),
+            _EquipmentArtwork(equipment: equipment),
             const SizedBox(height: 24),
             Text(
               equipment.name,
@@ -94,7 +94,7 @@ class EquipmentDetailContent extends StatelessWidget {
                                 style: Theme.of(context).textTheme.labelLarge),
                             const SizedBox(height: 4),
                             Text(
-                              '${formatRupiah(equipment.dailyRate)} / hari',
+                              '${formatRupiah(equipment.nightlyRate)} / malam',
                               style: Theme.of(context)
                                   .textTheme
                                   .headlineSmall
@@ -130,7 +130,7 @@ class EquipmentDetailContent extends StatelessWidget {
               onPressed: available ? () => _startBooking(context) : null,
               icon: const Icon(Icons.event_available_outlined),
               label: Text(available
-                  ? 'Lanjutkan penyewaan'
+                  ? 'Sewa alat ini'
                   : 'Alat sedang tidak tersedia'),
             ),
             if (returnBookingToCaller) ...[
@@ -149,27 +149,36 @@ class EquipmentDetailContent extends StatelessWidget {
 }
 
 class _EquipmentArtwork extends StatelessWidget {
-  const _EquipmentArtwork({required this.category});
-  final String category;
+  const _EquipmentArtwork({required this.equipment});
+  final Equipment equipment;
 
   @override
   Widget build(BuildContext context) {
-    final (icon, tint) = switch (category) {
-      'Camping' => (Icons.cabin_outlined, const Color(0xFFE5E9DC)),
-      'Tas Gunung' => (Icons.backpack_outlined, const Color(0xFFEDE4D8)),
-      'Peralatan Masak' => (
+    final (icon, tint) = switch (equipment.category) {
+      'Camping' || 'Tenda' => (Icons.cabin_outlined, const Color(0xFFE5E9DC)),
+      'Tas Gunung' || 'Tas' => (Icons.backpack_outlined, const Color(0xFFEDE4D8)),
+      'Peralatan Masak' || 'Kompor' => (
           Icons.outdoor_grill_outlined,
           const Color(0xFFF4E6D9)
         ),
+      'Sleeping Bag' => (Icons.bed_outlined, const Color(0xFFE5E9DC)),
+      'Matras' => (Icons.crop_square, const Color(0xFFEDE4D8)),
       'Penerangan' => (Icons.lightbulb_outline, const Color(0xFFF3EBD0)),
       _ => (Icons.hiking, Theme.of(context).colorScheme.primaryContainer),
     };
     return Container(
-      height: 196,
-      decoration:
-          BoxDecoration(color: tint, borderRadius: BorderRadius.circular(18)),
-      child:
-          Center(child: Icon(icon, size: 74, color: const Color(0xFF40533A))),
+      height: 280,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(18)),
+      child: equipment.imageAsset == null
+          ? Center(child: Icon(icon, size: 74, color: const Color(0xFF40533A)))
+          : Image.asset(
+              equipment.imageAsset!,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => Center(
+                child: Icon(icon, size: 74, color: const Color(0xFF40533A)),
+              ),
+            ),
     );
   }
 }

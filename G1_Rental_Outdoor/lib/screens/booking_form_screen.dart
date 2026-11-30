@@ -15,25 +15,25 @@ class BookingFormScreen extends StatefulWidget {
 class _BookingFormScreenState extends State<BookingFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  final _daysController = TextEditingController(text: '1');
+  final _nightsController = TextEditingController(text: '1');
 
-  int? get _days => int.tryParse(_daysController.text.trim());
+  int? get _nights => int.tryParse(_nightsController.text.trim());
 
   @override
   void dispose() {
     _nameController.dispose();
-    _daysController.dispose();
+    _nightsController.dispose();
     super.dispose();
   }
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    final days = _days!;
+    final nights = _nights!;
     Navigator.of(context).pop(RentalBooking(
       equipmentId: widget.equipment.id,
       customerName: _nameController.text.trim(),
-      days: days,
-      totalPrice: widget.equipment.dailyRate * days,
+      nights: nights,
+      totalPrice: widget.equipment.nightlyRate * nights,
     ));
   }
 
@@ -79,11 +79,11 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
-                      controller: _daysController,
+                      controller: _nightsController,
                       decoration: const InputDecoration(
                         labelText: 'Lama sewa',
-                        hintText: 'Maksimal 30 hari',
-                        suffixText: 'hari',
+                        hintText: 'Maksimal 30 malam',
+                        suffixText: 'malam',
                         prefixIcon: Icon(Icons.calendar_today_outlined),
                       ),
                       keyboardType: TextInputType.number,
@@ -93,16 +93,16 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
                         if (value == null || value.trim().isEmpty) {
                           return 'Lama sewa wajib diisi';
                         }
-                        final days = int.tryParse(value.trim());
-                        if (days == null || days < 1 || days > 30) {
-                          return 'Masukkan jumlah hari dari 1 sampai 30';
+                        final nights = int.tryParse(value.trim());
+                        if (nights == null || nights < 1 || nights > 30) {
+                          return 'Masukkan jumlah malam dari 1 sampai 30';
                         }
                         return null;
                       },
                       onFieldSubmitted: (_) => _submit(),
                     ),
                     const SizedBox(height: 20),
-                    _PriceSummary(equipment: widget.equipment, days: _days),
+                    _PriceSummary(equipment: widget.equipment, nights: _nights),
                     const SizedBox(height: 24),
                     FilledButton.icon(
                       onPressed: _submit,
@@ -139,8 +139,10 @@ class _BookingItemSummary extends StatelessWidget {
           decoration: BoxDecoration(
               color: colors.primaryContainer,
               borderRadius: BorderRadius.circular(13)),
-          child:
-              Icon(Icons.backpack_outlined, color: colors.onPrimaryContainer),
+          child: Icon(
+            _categoryIcon(equipment.category),
+            color: colors.onPrimaryContainer,
+          ),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -153,24 +155,34 @@ class _BookingItemSummary extends StatelessWidget {
                   ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 3),
           Text(
-              '${equipment.category} · ${formatRupiah(equipment.dailyRate)} / hari'),
+              '${equipment.category} · ${formatRupiah(equipment.nightlyRate)} / malam'),
         ])),
       ]),
     );
   }
+
+  IconData _categoryIcon(String category) => switch (category) {
+        'Tenda' => Icons.cabin_outlined,
+        'Tas' => Icons.backpack_outlined,
+        'Kompor' || 'Peralatan Masak' => Icons.outdoor_grill_outlined,
+        'Sleeping Bag' => Icons.bed_outlined,
+        'Matras' => Icons.crop_square,
+        'Penerangan' => Icons.lightbulb_outline,
+        _ => Icons.hiking,
+      };
 }
 
 class _PriceSummary extends StatelessWidget {
-  const _PriceSummary({required this.equipment, required this.days});
+  const _PriceSummary({required this.equipment, required this.nights});
   final Equipment equipment;
-  final int? days;
+  final int? nights;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final total = days == null || days! < 1 || days! > 30
+    final total = nights == null || nights! < 1 || nights! > 30
         ? null
-        : equipment.dailyRate * days!;
+        : equipment.nightlyRate * nights!;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
