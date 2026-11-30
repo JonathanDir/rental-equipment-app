@@ -1,4 +1,4 @@
-package com.example.study_tracker_p03
+package com.jonathandir.rimbarental
 
 import io.flutter.embedding.android.FlutterActivity
 
