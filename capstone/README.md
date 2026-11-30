@@ -1,8 +1,8 @@
-# Deklarasi Capstone — Rental Alat Outdoor
+# Deklarasi Capstone - Rental Alat Outdoor
 
 ## Domain dan alasan
 
-**Local Business Solutions — pengelolaan inventaris dan penyewaan alat outdoor.** Proyek ini meneruskan domain dari latihan P02 tentang sistem penyewaan alat outdoor. Usaha rental lokal dan komunitas kampus membutuhkan cara praktis untuk mengetahui ketersediaan perlengkapan sebelum kegiatan, sementara pencatatan manual mudah tertukar ketika beberapa penyewa memesan barang pada waktu yang berdekatan.
+**Local Business Solutions - pengelolaan inventaris dan penyewaan alat outdoor.** Proyek ini meneruskan domain dari latihan P02 tentang sistem penyewaan alat outdoor. Usaha rental lokal dan komunitas kampus membutuhkan cara praktis untuk mengetahui ketersediaan perlengkapan sebelum kegiatan, sementara pencatatan manual mudah tertukar ketika beberapa penyewa memesan barang pada waktu yang berdekatan.
 
 ## Masalah pengguna
 
@@ -12,10 +12,10 @@ Penyewa—terutama mahasiswa atau komunitas yang menyiapkan kegiatan berkemah—
 
 Rencana layar awal (sketsa alur): **Beranda/Katalog → Detail Alat → Keranjang & Konfirmasi Sewa → Pesanan Saya**. Pengelola mendapat layar **Inventaris & Transaksi**.
 
-1. **Katalog alat** — lihat nama, kategori, harga harian, dan status ketersediaan.
-2. **Detail dan pencarian alat** — cari atau saring perlengkapan, lalu periksa informasi dan biaya sebelum menyewa.
-3. **Pemesanan** — pilih alat dan tanggal sewa, tinjau estimasi biaya, lalu simpan pesanan.
-4. **Status pesanan dan inventaris** — lihat riwayat/status sewa; pengelola dapat memperbarui ketersediaan atau menandai alat untuk perawatan.
+1. **Katalog alat** - lihat nama, kategori, harga harian, dan status ketersediaan.
+2. **Detail dan pencarian alat** - cari atau saring perlengkapan, lalu periksa informasi dan biaya sebelum menyewa.
+3. **Pemesanan** - pilih alat dan tanggal sewa, tinjau estimasi biaya, lalu simpan pesanan.
+4. **Status pesanan dan inventaris** - lihat riwayat/status sewa; pengelola dapat memperbarui ketersediaan atau menandai alat untuk perawatan.
 
 ## Stack dan alasan
 
