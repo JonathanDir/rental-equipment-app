@@ -4,6 +4,7 @@ import '../models/equipment.dart';
 import '../models/rental_booking.dart';
 import '../utils/formatters.dart';
 import 'booking_form_screen.dart';
+import '../widgets/equipment_image.dart';
 
 class EquipmentDetailScreen extends StatelessWidget {
   const EquipmentDetailScreen({super.key, required this.equipment});
@@ -129,9 +130,8 @@ class EquipmentDetailContent extends StatelessWidget {
             FilledButton.icon(
               onPressed: available ? () => _startBooking(context) : null,
               icon: const Icon(Icons.event_available_outlined),
-              label: Text(available
-                  ? 'Sewa alat ini'
-                  : 'Alat sedang tidak tersedia'),
+              label: Text(
+                  available ? 'Sewa alat ini' : 'Alat sedang tidak tersedia'),
             ),
             if (returnBookingToCaller) ...[
               const SizedBox(height: 8),
@@ -156,7 +156,7 @@ class _EquipmentArtwork extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icon, tint) = switch (equipment.category) {
       'Camping' || 'Tenda' => (Icons.cabin_outlined, const Color(0xFFE5E9DC)),
-      'Tas Gunung' || 'Tas' => (Icons.backpack_outlined, const Color(0xFFEDE4D8)),
+      'Tas Gunung' => (Icons.backpack_outlined, const Color(0xFFEDE4D8)),
       'Peralatan Masak' || 'Kompor' => (
           Icons.outdoor_grill_outlined,
           const Color(0xFFF4E6D9)
@@ -169,15 +169,15 @@ class _EquipmentArtwork extends StatelessWidget {
     return Container(
       height: 280,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(18)),
-      child: equipment.imageAsset == null
+      decoration:
+          BoxDecoration(color: tint, borderRadius: BorderRadius.circular(18)),
+      child: equipment.imageAsset == null && equipment.imageBytes == null
           ? Center(child: Icon(icon, size: 74, color: const Color(0xFF40533A)))
-          : Image.asset(
-              equipment.imageAsset!,
+          : EquipmentImage(
+              bytes: equipment.imageBytes,
+              asset: equipment.imageAsset,
+              fallback: icon,
               fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => Center(
-                child: Icon(icon, size: 74, color: const Color(0xFF40533A)),
-              ),
             ),
     );
   }

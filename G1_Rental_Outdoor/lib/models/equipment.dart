@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 /// Data satu perlengkapan yang ditawarkan untuk disewa.
 class Equipment {
   const Equipment({
@@ -8,6 +10,7 @@ class Equipment {
     required this.isAvailable,
     this.description = '',
     this.imageAsset,
+    this.imageBytes,
   });
 
   final String id;
@@ -17,6 +20,7 @@ class Equipment {
   final bool isAvailable;
   final String description;
   final String? imageAsset;
+  final Uint8List? imageBytes;
 
   Equipment copyWith({bool? isAvailable}) => Equipment(
         id: id,
@@ -26,5 +30,6 @@ class Equipment {
         isAvailable: isAvailable ?? this.isAvailable,
         description: description,
         imageAsset: imageAsset,
+        imageBytes: imageBytes,
       );
 }

@@ -1,10 +1,13 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../models/equipment.dart';
 
 const _categories = [
   'Tenda',
-  'Tas',
+  'Tas Gunung',
   'Sleeping Bag',
   'Kompor',
   'Matras',
@@ -25,6 +28,9 @@ class _AddEquipmentScreenState extends State<AddEquipmentScreen> {
   final _priceController = TextEditingController();
   final _descriptionController = TextEditingController();
   String _category = _categories.first;
+  Uint8List? _imageBytes;
+  String? _imageName;
+  final ImagePicker _imagePicker = ImagePicker();
 
   @override
   void dispose() {
@@ -43,7 +49,24 @@ class _AddEquipmentScreenState extends State<AddEquipmentScreen> {
       nightlyRate: double.parse(_priceController.text.trim()),
       isAvailable: true,
       description: _descriptionController.text.trim(),
+      imageBytes: _imageBytes,
     ));
+  }
+
+  Future<void> _pickImage() async {
+    final picked = await _imagePicker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 82,
+      maxWidth: 1400,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _imageBytes = null;
+      _imageName = picked.name;
+    });
+    final bytes = await picked.readAsBytes();
+    if (!mounted) return;
+    setState(() => _imageBytes = bytes);
   }
 
   @override
@@ -66,6 +89,45 @@ class _AddEquipmentScreenState extends State<AddEquipmentScreen> {
                     const Text(
                         'Masukkan informasi dasar perlengkapan. Item yang disimpan langsung tersedia di daftar.'),
                     const SizedBox(height: 24),
+                    Text('Foto produk',
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 10),
+                    Container(
+                      height: 190,
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        color:
+                            Theme.of(context).colorScheme.surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                            color:
+                                Theme.of(context).colorScheme.outlineVariant),
+                      ),
+                      child: _imageBytes == null
+                          ? const Center(
+                              child: Icon(Icons.photo_outlined, size: 48))
+                          : Image.memory(_imageBytes!,
+                              fit: BoxFit.contain, width: double.infinity),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: _pickImage,
+                      icon: const Icon(Icons.upload_outlined),
+                      label: Text(_imageBytes == null
+                          ? 'Pilih gambar produk'
+                          : 'Ganti gambar produk'),
+                    ),
+                    if (_imageName != null) ...[
+                      const SizedBox(height: 4),
+                      Text(_imageName!,
+                          style: Theme.of(context).textTheme.bodySmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis),
+                    ],
+                    const SizedBox(height: 20),
                     TextFormField(
                         controller: _nameController,
                         decoration: const InputDecoration(

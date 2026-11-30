@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../models/equipment.dart';
 import '../utils/formatters.dart';
+import 'equipment_image.dart';
 
 class EquipmentCard extends StatelessWidget {
-  const EquipmentCard({super.key, required this.equipment, required this.onTap});
+  const EquipmentCard(
+      {super.key, required this.equipment, required this.onTap});
 
   final Equipment equipment;
   final VoidCallback onTap;
@@ -64,11 +66,18 @@ class EquipmentCard extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Sewa / malam', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+                            Text('Sewa / malam',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelSmall
+                                    ?.copyWith(color: colors.onSurfaceVariant)),
                             const SizedBox(height: 2),
                             Text(
                               formatRupiah(equipment.nightlyRate),
-                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge
+                                  ?.copyWith(
                                     color: colors.primary,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -76,7 +85,8 @@ class EquipmentCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Icon(Icons.arrow_outward, size: 19, color: colors.onSurfaceVariant),
+                      Icon(Icons.arrow_outward,
+                          size: 19, color: colors.onSurfaceVariant),
                     ],
                   ),
                 ],
@@ -95,26 +105,21 @@ class _ProductPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final photo = equipment.imageAsset;
     return Container(
       width: double.infinity,
       color: const Color(0xFFF0F1EC),
-      child: photo == null
-          ? Center(child: Icon(_categoryIcon(equipment.category), size: 48, color: colors.primary))
-          : Image.asset(
-              photo,
-              fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => Center(
-                child: Icon(_categoryIcon(equipment.category), size: 48, color: colors.primary),
-              ),
-            ),
+      child: EquipmentImage(
+        bytes: equipment.imageBytes,
+        asset: equipment.imageAsset,
+        fallback: _categoryIcon(equipment.category),
+        fit: BoxFit.contain,
+      ),
     );
   }
 
   IconData _categoryIcon(String category) => switch (category) {
         'Tenda' => Icons.cabin_outlined,
-        'Tas' => Icons.backpack_outlined,
+        'Tas Gunung' => Icons.backpack_outlined,
         'Kompor' => Icons.outdoor_grill_outlined,
         'Sleeping Bag' => Icons.bed_outlined,
         'Matras' => Icons.crop_square,
@@ -131,9 +136,14 @@ class _AvailabilityDot extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = available ? const Color(0xFF33734F) : const Color(0xFF866B4B);
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+      Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
       const SizedBox(width: 6),
-      Text(available ? 'Tersedia' : 'Disewa', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color)),
+      Text(available ? 'Tersedia' : 'Disewa',
+          style:
+              Theme.of(context).textTheme.labelSmall?.copyWith(color: color)),
     ]);
   }
 }

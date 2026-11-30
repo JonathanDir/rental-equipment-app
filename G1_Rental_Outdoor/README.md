@@ -1,24 +1,19 @@
-# Rimba Rental — Gate G1
+# SABANA OUTDOOR GROUP — Rental Outdoor
 
-Aplikasi Flutter untuk melihat dan menyewakan perlengkapan kegiatan outdoor. Halaman katalog menampilkan foto alat, pencarian, kategori, harga per malam, dan status ketersediaan. Pengguna dapat membuka detail, mencatat penyewaan, serta menambahkan alat baru. Data perlengkapan dan status penyewaan disimpan di memori selama aplikasi berjalan.
+Aplikasi Flutter untuk menjelajahi katalog perlengkapan outdoor dan mencatat satu alur penyewaan. Katalog memiliki 36 contoh produk dari enam kategori (masing-masing enam item), pencarian, filter kategori, detail alat, dan harga sewa per malam. Foto katalog contoh memakai gambar representatif per kategori; nama merek/model dan harga adalah data demo, bukan bukti stok resmi.
 
-## Alur utama
+## Alur penggunaan
 
-1. Pilih alat yang berstatus **Tersedia** dari daftar.
-2. Buka detail untuk memeriksa kategori, deskripsi, harga, dan ketersediaan.
-3. Pilih **Sewa alat ini**, isi nama penyewa dan lama sewa, lalu konfirmasi.
-4. Aplikasi menghitung total, mengubah status alat menjadi **Disewa**, dan memperbarui daftar.
+1. Cari atau filter alat, lalu buka detail perlengkapan.
+2. Pilih tanggal pinjam dan kembali. Lama sewa serta perkiraan biaya dihitung otomatis.
+3. Isi nama, nomor WhatsApp, dan alamat; konfirmasi untuk melihat ringkasan data booking.
+4. Dari katalog, gunakan **Tambah alat** untuk mengisi nama, kategori, harga, deskripsi, dan memilih foto dari perangkat.
 
-Form tambah alat tetap tersedia dari tombol **+** di daftar. Nama dan harga wajib diisi; harga harus angka positif. Data baru langsung dapat dibuka di detail.
+Data penyewaan dan katalog yang ditambahkan hanya hidup di memori. Foto yang dipilih juga hanya dipakai selama sesi aplikasi. Aplikasi ini belum menyimpan data setelah ditutup, memproses pembayaran, mengunggah foto ke server, atau mengunci stok secara permanen.
 
-## Tampilan adaptif
+## Desain dan struktur
 
-- Lebar di bawah 600 dp: katalog satu kolom dan detail dibuka dengan navigasi.
-- Lebar 600–1023 dp: katalog berbentuk grid dua kolom.
-- Lebar 1024 dp ke atas: katalog berbentuk grid tiga kolom, menjadi empat kolom pada layar sangat lebar.
-- Form dan detail dibatasi lebar maksimumnya, dapat digulir, dan menggunakan SafeArea.
-
-Layout dipilih memakai `LayoutBuilder` berdasarkan lebar ruang yang tersedia. `EquipmentRepository` memegang data di luar widget; `EquipmentCard` dipakai ulang untuk semua item katalog. `setState` memperbarui hasil pencarian, filter, dan daftar saat data berubah. Foto produk tersimpan lokal di `assets/images`, sehingga halaman katalog tidak memerlukan koneksi internet.
+Tema menggunakan aksen jingga dari identitas SABANA. Logo PNG dengan latar transparan ada di `assets/images/sabana-logo.png`. Layout katalog berubah menjadi satu, dua, tiga, atau empat kolom mengikuti lebar ruang. `EquipmentRepository` menyimpan data terpisah dari tampilan; kartu produk dan widget foto digunakan ulang untuk setiap item. Form memakai validasi nama, nomor WhatsApp, alamat, harga, dan tanggal.
 
 ## Menjalankan
 
@@ -28,26 +23,18 @@ flutter analyze
 flutter run -d chrome
 ```
 
-Untuk emulator Android, jalankan `flutter devices`, lalu gunakan ID perangkat yang ditampilkan, misalnya `flutter run -d emulator-5554`.
+Pada emulator Android, jalankan `flutter devices` dan gunakan ID yang tampil pada `flutter run -d <id-perangkat>`.
 
-Jika build gagal karena ruang di drive C: hampir habis, arahkan file sementara ke drive F: sebelum menjalankan Chrome:
+## Pemeriksaan G1
 
-```powershell
-$env:TEMP = "F:\SEMESTER 7\PPB\P2_RENTAL_OUTDOOR\G1_Rental_Outdoor\.flutter_temp"
-$env:TMP = $env:TEMP
-flutter run -d chrome
-```
+**Sudah diperiksa:** `flutter analyze` bersih dan `flutter run -d chrome` berhasil membuka versi terbaru.
 
-## Catatan verifikasi G1
+**Coba langsung sebelum rekaman:** lakukan alur sewa tiga kali, coba masukan kosong/tidak valid, lalu lihat tampilan potret, landscape, tablet/jendela lebar, dan skala teks 150%. Pemeriksaan ukuran layar dan penggunaan interaktif itu belum saya tandai lulus; tunjukkan hasil yang benar-benar Anda lihat saat membuat video.
 
-**Sudah diperiksa:** `flutter analyze` bersih; `flutter run -d chrome` berhasil membuka aplikasi dan tersambung ke debug service. Build Chrome memakai folder sementara di drive F: karena drive C: hampir penuh.
+## Catatan bug
 
-**Perlu diperiksa manual sebelum pengumpulan:** jalankan alur sewa tiga kali, coba masukan kosong dan tidak valid, lalu periksa ponsel potret, ponsel landscape, tablet/jendela lebar, dan skala teks 150%. Saya belum menandai pemeriksaan ukuran layar tersebut sebagai lulus karena perlu dilihat langsung pada emulator atau Chrome responsive mode.
+> Pada versi awal, kartu katalog membaca properti `available` dan `dailyPrice`, sementara model menggunakan `isAvailable` dan `dailyRate`. Saya menemukan sumber masalah dengan membandingkan field model dengan field yang dibaca kartu, lalu menyamakan nama propertinya. Saya juga menyesuaikan formatter agar menerima harga bertipe `double`.
 
-## Bug dan cara menemukannya
+## Sumber gambar
 
-Pada versi P03, kartu daftar pernah membaca `available` dan `dailyPrice`, sedangkan model mendefinisikan `isAvailable` dan `dailyRate`. Perbandingan deklarasi model dengan properti yang dipakai kartu menunjukkan ketidakcocokan itu. Nama field disamakan dengan model; formatter harga kemudian disesuaikan untuk menerima `double`.
-
-## Sumber foto contoh
-
-Daftar sumber dan catatan penggunaan foto ada di [`assets/images/SOURCES.md`](assets/images/SOURCES.md). Foto tersebut hanya untuk data contoh tugas; gunakan foto yang Anda miliki atau yang mendapat izin jika aplikasi dipakai secara komersial.
+Daftar sumber foto demo dan catatan penggunaannya ada di [`assets/images/SOURCES.md`](assets/images/SOURCES.md). Foto produk bersifat representatif per kategori, bukan foto terverifikasi dari setiap merek/model contoh.

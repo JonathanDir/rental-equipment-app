@@ -11,6 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:
@@ -27,3 +28,10 @@ flutter:
     - assets/images/sleeping-bag.jpg
     - assets/images/mat.jpg
     - assets/images/headlamp.jpg
+    - assets/images/sabana-logo.png
+    - assets/images/tent-sabana.jpg
+    - assets/images/carrier-sabana.jpg
+    - assets/images/sleeping-bag-sabana.jpg
+    - assets/images/stove-sabana.jpg
+    - assets/images/mat-sabana.jpg
+    - assets/images/headlamp-sabana.jpg

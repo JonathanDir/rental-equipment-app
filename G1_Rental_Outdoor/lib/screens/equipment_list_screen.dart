@@ -29,7 +29,8 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
       ];
 
   List<Equipment> get _visibleItems => _repository.items.where((item) {
-        final matchesCategory = _category == 'Semua' || item.category == _category;
+        final matchesCategory =
+            _category == 'Semua' || item.category == _category;
         final query = _query.trim().toLowerCase();
         final matchesQuery = query.isEmpty ||
             item.name.toLowerCase().contains(query) ||
@@ -51,11 +52,39 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
     if (!mounted || booking == null) return;
     _repository.markUnavailable(booking.equipmentId);
     setState(() {});
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Penyewaan dicatat · ${booking.customerName} · ${booking.nights} malam · ${formatRupiah(booking.totalPrice)}',
-        ),
+    final equipment = _repository.findById(booking.equipmentId);
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: Icon(Icons.check_circle_outline,
+            color: Theme.of(context).colorScheme.primary, size: 34),
+        title: const Text('Data booking dicatat'),
+        content: SingleChildScrollView(
+            child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+              _bookingLine('Penyewa', booking.customerName),
+              _bookingLine('Barang sewa', equipment?.name ?? 'Perlengkapan'),
+              _bookingLine(
+                  'Tanggal pinjam', _formatBookingDate(booking.startDate)),
+              _bookingLine(
+                  'Tanggal kembali', _formatBookingDate(booking.endDate)),
+              _bookingLine('Lama sewa', '${booking.nights} malam'),
+              _bookingLine('WhatsApp', booking.whatsapp),
+              _bookingLine('Alamat', booking.address),
+              const Divider(height: 22),
+              _bookingLine('Total perkiraan', formatRupiah(booking.totalPrice)),
+              const SizedBox(height: 8),
+              Text(
+                  'Catatan: aplikasi demo belum memproses pembayaran atau menyimpan data setelah ditutup.',
+                  style: Theme.of(context).textTheme.bodySmall),
+            ])),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Selesai'))
+        ],
       ),
     );
   }
@@ -101,29 +130,30 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
         toolbarHeight: 72,
         titleSpacing: 20,
         title: Row(children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(Icons.terrain, color: Colors.white, size: 23),
-          ),
+          Image.asset('assets/images/sabana-logo.png',
+              width: 46, height: 46, fit: BoxFit.contain),
           const SizedBox(width: 12),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Rimba Rental', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-              Text('PERLENGKAPAN OUTDOOR', style: Theme.of(context).textTheme.labelSmall?.copyWith(letterSpacing: 1.1)),
+              Text('SABANA OUTDOOR',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800, letterSpacing: .3)),
+              Text('GROUP · BAWANG',
+                  style: Theme.of(context)
+                      .textTheme
+                      .labelSmall
+                      ?.copyWith(letterSpacing: 1.1)),
             ],
           ),
         ]),
         actions: [
           if (MediaQuery.sizeOf(context).width >= 1024) ...[
-            TextButton(onPressed: _scrollToCatalog, child: const Text('Katalog')),
-            TextButton(onPressed: _scrollToHowTo, child: const Text('Cara sewa')),
+            TextButton(
+                onPressed: _scrollToCatalog, child: const Text('Katalog')),
+            TextButton(
+                onPressed: _scrollToHowTo, child: const Text('Cara sewa')),
             const SizedBox(width: 10),
           ],
           if (wideAppBar)
@@ -146,7 +176,8 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
       body: SafeArea(
         top: false,
         child: LayoutBuilder(
-          builder: (context, constraints) => _buildCatalog(constraints.maxWidth),
+          builder: (context, constraints) =>
+              _buildCatalog(constraints.maxWidth),
         ),
       ),
     );
@@ -154,9 +185,22 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
 
   Widget _buildCatalog(double width) {
     final items = _visibleItems;
-    final columns = width >= 1320 ? 4 : width >= 1024 ? 3 : width >= 600 ? 2 : 1;
-    final pagePadding = width < 600 ? 16.0 : width < 1024 ? 24.0 : 36.0;
-    final itemExtent = columns == 1 ? 350.0 : 390.0;
+    final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.4;
+    final columns = width >= 1320
+        ? 4
+        : width >= 1024
+            ? 3
+            : width >= 600
+                ? 2
+                : 1;
+    final pagePadding = width < 600
+        ? 16.0
+        : width < 1024
+            ? 24.0
+            : 36.0;
+    final itemExtent = columns == 1
+        ? (largeText ? 430.0 : 350.0)
+        : (largeText ? 450.0 : 390.0);
 
     return SingleChildScrollView(
       child: Center(
@@ -168,7 +212,9 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
               Padding(
                 padding: EdgeInsets.fromLTRB(pagePadding, 22, pagePadding, 28),
                 child: _HeroBanner(
-                  height: width < 600 ? 235 : 270,
+                  height: width < 600
+                      ? (largeText ? 350 : 235)
+                      : (largeText ? 320 : 270),
                   onCatalogTap: _scrollToCatalog,
                 ),
               ),
@@ -209,11 +255,17 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
                 child: Row(children: [
                   Expanded(
                     child: Text(
-                      _query.isEmpty && _category == 'Semua' ? 'Katalog perlengkapan' : 'Hasil pencarian',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                      _query.isEmpty && _category == 'Semua'
+                          ? 'Katalog perlengkapan'
+                          : 'Hasil pencarian',
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
-                  Text('${items.length} dari ${_repository.items.length} alat', style: Theme.of(context).textTheme.bodyMedium),
+                  Text('${items.length} dari ${_repository.items.length} alat',
+                      style: Theme.of(context).textTheme.bodyMedium),
                 ]),
               ),
               if (items.isEmpty)
@@ -231,7 +283,8 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(pagePadding - 8, 4, pagePadding - 8, 44),
+                  padding: EdgeInsets.fromLTRB(
+                      pagePadding - 8, 4, pagePadding - 8, 44),
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: columns,
                     mainAxisExtent: itemExtent,
@@ -258,6 +311,20 @@ class _EquipmentListScreenState extends State<EquipmentListScreen> {
   }
 }
 
+Widget _bookingLine(String label, String value) => Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(width: 125, child: Text(label)),
+        const Text(': '),
+        Expanded(
+            child: Text(value,
+                style: const TextStyle(fontWeight: FontWeight.w600))),
+      ]),
+    );
+
+String _formatBookingDate(DateTime date) =>
+    '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+
 class _HeroBanner extends StatelessWidget {
   const _HeroBanner({required this.height, required this.onCatalogTap});
   final double height;
@@ -277,7 +344,11 @@ class _HeroBanner extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
-                colors: [Color(0xD90F2118), Color(0x9012261C), Color(0x1012261C)],
+                colors: [
+                  Color(0xD90F2118),
+                  Color(0x9012261C),
+                  Color(0x1012261C)
+                ],
                 stops: [0, 0.58, 1],
               ),
             ),
@@ -292,24 +363,40 @@ class _HeroBanner extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('PERLENGKAPAN UNTUK PERJALANAN', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Colors.white, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
+                    Text('PERLENGKAPAN UNTUK PERJALANAN',
+                        style: Theme.of(context)
+                            .textTheme
+                            .labelMedium
+                            ?.copyWith(
+                                color: Colors.white,
+                                letterSpacing: 1.4,
+                                fontWeight: FontWeight.w700)),
                     const SizedBox(height: 10),
                     Text(
-                      'Lebih siap menjelajah.',
+                      'Siapkan perjalananmu.',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.headlineLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w700, height: 1.05),
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineLarge
+                          ?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              height: 1.05),
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'Sewa perlengkapan outdoor pilihanmu, tanpa perlu membeli semuanya.',
+                      'Perlengkapan outdoor terpilih untuk perjalanan yang lebih nyaman dan terencana.',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Colors.white.withValues(alpha: 0.92)),
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: Colors.white.withValues(alpha: 0.92)),
                     ),
                     const SizedBox(height: 18),
                     FilledButton.tonal(
-                      style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: colors.primary),
+                      style: FilledButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: colors.primary),
                       onPressed: onCatalogTap,
                       child: const Text('Lihat perlengkapan'),
                     ),
@@ -342,7 +429,8 @@ class _CatalogToolbar extends StatelessWidget {
   final VoidCallback onClearSearch;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, constraints) {
         final search = SizedBox(
           width: constraints.maxWidth >= 760 ? 360 : double.infinity,
           child: TextField(
@@ -353,19 +441,31 @@ class _CatalogToolbar extends StatelessWidget {
               prefixIcon: const Icon(Icons.search),
               suffixIcon: query.isEmpty
                   ? null
-                  : IconButton(tooltip: 'Hapus pencarian', onPressed: onClearSearch, icon: const Icon(Icons.close)),
+                  : IconButton(
+                      tooltip: 'Hapus pencarian',
+                      onPressed: onClearSearch,
+                      icon: const Icon(Icons.close)),
             ),
           ),
         );
-        final heading = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Cari perlengkapanmu', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        final heading =
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Cari perlengkapanmu',
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 3),
-          Text('$itemCount alat tampil · $totalCount dalam katalog', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          Text('$itemCount alat tampil · $totalCount dalam katalog',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
         ]);
         if (constraints.maxWidth >= 760) {
           return Row(children: [Expanded(child: heading), search]);
         }
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [heading, const SizedBox(height: 12), search]);
+        return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [heading, const SizedBox(height: 12), search]);
       });
 }
 
@@ -376,13 +476,51 @@ class _SiteFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(
-      color: const Color(0xFFE9ECE6),
-      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-      child: Row(children: [
-        Icon(Icons.terrain, color: colors.primary),
-        const SizedBox(width: 10),
-        Expanded(child: Text('Rimba Rental · Perlengkapan outdoor untuk perjalananmu', style: Theme.of(context).textTheme.bodySmall)),
-        Text('Data contoh', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+      color: const Color(0xFF292622),
+      padding: const EdgeInsets.fromLTRB(28, 32, 28, 20),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Image.asset('assets/images/sabana-logo.png',
+              width: 58, height: 58, fit: BoxFit.contain),
+          const SizedBox(width: 14),
+          Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                Text('SABANA OUTDOOR GROUP',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: .5)),
+                const SizedBox(height: 5),
+                Text('Sewa perlengkapan untuk perjalanan alam terbuka.',
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodyMedium
+                        ?.copyWith(color: Colors.white70)),
+              ])),
+          if (MediaQuery.sizeOf(context).width > 700)
+            Icon(Icons.landscape_outlined, color: colors.primary, size: 32),
+        ]),
+        const SizedBox(height: 24),
+        const Divider(color: Colors.white24),
+        const SizedBox(height: 10),
+        Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              Text('© 2026 Sabana Outdoor Group · Bawang',
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: Colors.white70)),
+              Text('Katalog demonstrasi · Hubungi admin untuk ketersediaan',
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: Colors.white70)),
+            ]),
       ]),
     );
   }
@@ -396,29 +534,64 @@ class _HowToRent extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Cara sewa', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+          Text('Cara Sewa Alat di SABANA Outdoor',
+              style: Theme.of(context)
+                  .textTheme
+                  .titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 5),
-          Text('Tiga langkah sederhana untuk menyiapkan perlengkapan.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          Text('Tiga langkah sederhana untuk menyiapkan perlengkapan.',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
           const SizedBox(height: 16),
-          GridView.count(
-            crossAxisCount: width >= 760 ? 3 : 1,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: width >= 760 ? 2.4 : 4.6,
-            children: const [
-              _HowToCard(number: '01', title: 'Pilih alat', description: 'Cari perlengkapan dan periksa detailnya.'),
-              _HowToCard(number: '02', title: 'Isi data sewa', description: 'Masukkan nama dan jumlah malam.'),
-              _HowToCard(number: '03', title: 'Konfirmasi', description: 'Perkiraan biaya tampil sebelum konfirmasi.'),
-            ],
+          LayoutBuilder(builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= 760;
+            final cardWidth =
+                isWide ? (constraints.maxWidth - 24) / 3 : constraints.maxWidth;
+            return Wrap(spacing: 12, runSpacing: 12, children: [
+              SizedBox(
+                width: cardWidth,
+                child: const _HowToCard(
+                  number: '01',
+                  title: 'Pilih Alat',
+                  description:
+                      'Atur tanggal sewa dan pengembalian, lalu pilih perlengkapan outdoor yang kamu butuhkan dari katalog.',
+                ),
+              ),
+              SizedBox(
+                width: cardWidth,
+                child: const _HowToCard(
+                  number: '02',
+                  title: 'Isi Data Diri',
+                  description:
+                      'Lengkapi nama, nomor WhatsApp aktif, dan siapkan foto kartu identitas (KTP/KTM/SIM) untuk diserahkan kepada admin.',
+                ),
+              ),
+              SizedBox(
+                width: cardWidth,
+                child: const _HowToCard(
+                  number: '03',
+                  title: 'Konfirmasi & Pembayaran',
+                  description:
+                      'Cek kembali rincian pesanan dan koordinasikan pembayaran DP atau lunas dengan admin sebelum pengambilan barang.',
+                ),
+              ),
+            ]);
+          }),
+          const SizedBox(height: 10),
+          Text(
+            'Pembayaran dan penerbitan kode booking dikonfirmasi oleh admin di luar aplikasi demo.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
           ),
         ],
       );
 }
 
 class _HowToCard extends StatelessWidget {
-  const _HowToCard({required this.number, required this.title, required this.description});
+  const _HowToCard(
+      {required this.number, required this.title, required this.description});
   final String number;
   final String title;
   final String description;
@@ -433,13 +606,27 @@ class _HowToCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: colors.outlineVariant),
       ),
-      child: Row(children: [
-        Text(number, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: colors.primary, fontWeight: FontWeight.w700)),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(number,
+            style: Theme.of(context)
+                .textTheme
+                .titleMedium
+                ?.copyWith(color: colors.primary, fontWeight: FontWeight.w700)),
         const SizedBox(width: 12),
-        Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
-          Text(description, maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
+          Text(description,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(height: 1.35)),
         ])),
       ]),
     );
