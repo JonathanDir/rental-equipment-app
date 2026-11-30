@@ -25,7 +25,6 @@ flutter pub get
 flutter run -d emulator-5554
 ```
 
-Sebelum diserahkan, pastikan tiga layar daftar, detail, dan tambah item berfungsi, lalu jalankan `flutter analyze`. Jika mengumpulkan ZIP, jangan sertakan folder `build`.
 
 ## Capstone
 
