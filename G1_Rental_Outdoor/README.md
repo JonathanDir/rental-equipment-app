@@ -1,4 +1,4 @@
-# SABANA OUTDOOR GROUP — Rental Outdoor
+# SABANA OUTDOOR GROUP - Rental Outdoor
 
 Aplikasi Flutter untuk menjelajahi katalog perlengkapan outdoor dan mencatat satu alur penyewaan. Katalog memiliki 36 contoh produk dari enam kategori (masing-masing enam item), pencarian, filter kategori, detail alat, dan harga sewa per malam. Foto katalog contoh memakai gambar representatif per kategori; nama merek/model dan harga adalah data demo, bukan bukti stok resmi.
 
