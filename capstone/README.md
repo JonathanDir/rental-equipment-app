@@ -6,7 +6,7 @@
 
 ## Masalah pengguna
 
-Penyewa - terutama mahasiswa atau komunitas yang menyiapkan kegiatan berkemah—kesulitan menemukan alat yang tersedia, memahami harga dan durasi sewa, serta memastikan pesanannya tercatat. Pengelola rental juga perlu menghindari pemesanan ganda dan melacak barang yang sedang disewa atau perlu perawatan. Aplikasi ini membantu penyewa melihat katalog dan mengajukan sewa, sekaligus memberi pengelola ringkasan status inventaris dan transaksi.
+Penyewa terutama mahasiswa atau komunitas yang menyiapkan kegiatan berkemah—kesulitan menemukan alat yang tersedia, memahami harga dan durasi sewa, serta memastikan pesanannya tercatat. Pengelola rental juga perlu menghindari pemesanan ganda dan melacak barang yang sedang disewa atau perlu perawatan. Aplikasi ini membantu penyewa melihat katalog dan mengajukan sewa, sekaligus memberi pengelola ringkasan status inventaris dan transaksi.
 
 ## Layar utama dan fitur inti
 
