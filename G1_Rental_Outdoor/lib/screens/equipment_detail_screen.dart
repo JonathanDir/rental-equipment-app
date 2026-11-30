@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/equipment.dart';
 import '../models/rental_booking.dart';
+import '../utils/formatters.dart';
 import 'booking_form_screen.dart';
 
 class EquipmentDetailScreen extends StatelessWidget {
@@ -12,12 +13,13 @@ class EquipmentDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Detail perlengkapan')),
         body: SafeArea(
-            top: false,
-            child: EquipmentDetailContent(
-              equipment: equipment,
-              returnBookingToCaller: true,
-              onBooked: (_) {},
-            )),
+          top: false,
+          child: EquipmentDetailContent(
+            equipment: equipment,
+            returnBookingToCaller: true,
+            onBooked: (_) {},
+          ),
+        ),
       );
 }
 
@@ -52,73 +54,150 @@ class EquipmentDetailContent extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final available = equipment.isAvailable;
     return Center(
-        child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 760),
-      child: ListView(padding: const EdgeInsets.all(24), children: [
-        Container(
-            height: 180,
-            decoration: BoxDecoration(
-                color: colors.primaryContainer,
-                borderRadius: BorderRadius.circular(28)),
-            child: Icon(_categoryIcon(equipment.category),
-                size: 92, color: colors.onPrimaryContainer)),
-        const SizedBox(height: 24),
-        Text(equipment.name, style: Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          Chip(
-              label: Text(equipment.category),
-              avatar: const Icon(Icons.category_outlined)),
-          Chip(
-              label: Text(available ? 'Tersedia' : 'Sedang disewa'),
-              avatar: Icon(
-                  available ? Icons.check_circle_outline : Icons.event_busy)),
-        ]),
-        const SizedBox(height: 16),
-        Card(
-            child: Padding(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 780),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(24, 22, 24, 28),
+          children: [
+            _EquipmentArtwork(category: equipment.category),
+            const SizedBox(height: 24),
+            Text(
+              equipment.name,
+              style: Theme.of(context)
+                  .textTheme
+                  .headlineMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 12),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              _InfoTag(
+                  icon: Icons.category_outlined, label: equipment.category),
+              _InfoTag(
+                icon: available ? Icons.check_circle_outline : Icons.schedule,
+                label: available ? 'Tersedia untuk disewa' : 'Sedang disewa',
+                positive: available,
+              ),
+            ]),
+            const SizedBox(height: 24),
+            Card(
+              color: colors.surfaceContainerLow,
+              child: Padding(
                 padding: const EdgeInsets.all(18),
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Harga sewa',
-                          style: Theme.of(context).textTheme.labelLarge),
-                      const SizedBox(height: 4),
-                      Text('Rp${equipment.dailyRate.toStringAsFixed(0)} / hari',
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
-                              ?.copyWith(color: colors.primary)),
-                    ]))),
-        const SizedBox(height: 16),
-        Text('Tentang perlengkapan',
-            style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 6),
-        Text(equipment.description.isEmpty
-            ? 'Tidak ada catatan tambahan.'
-            : equipment.description),
-        const SizedBox(height: 28),
-        FilledButton.icon(
-          onPressed: available ? () => _startBooking(context) : null,
-          icon: const Icon(Icons.shopping_bag_outlined),
-          label: Text(
-              available ? 'Sewa perlengkapan ini' : 'Sedang tidak tersedia'),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Harga sewa',
+                                style: Theme.of(context).textTheme.labelLarge),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${formatRupiah(equipment.dailyRate)} / hari',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headlineSmall
+                                  ?.copyWith(
+                                    color: colors.primary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                            ),
+                          ]),
+                    ),
+                    Icon(Icons.payments_outlined,
+                        color: colors.primary, size: 28),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text('Tentang perlengkapan',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            Text(
+              equipment.description.isEmpty
+                  ? 'Belum ada deskripsi untuk alat ini.'
+                  : equipment.description,
+              style:
+                  Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.45),
+            ),
+            const SizedBox(height: 28),
+            FilledButton.icon(
+              onPressed: available ? () => _startBooking(context) : null,
+              icon: const Icon(Icons.event_available_outlined),
+              label: Text(available
+                  ? 'Lanjutkan penyewaan'
+                  : 'Alat sedang tidak tersedia'),
+            ),
+            if (returnBookingToCaller) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.arrow_back),
+                label: const Text('Kembali ke daftar'),
+              ),
+            ],
+          ],
         ),
-        const SizedBox(height: 8),
-        if (returnBookingToCaller)
-          OutlinedButton.icon(
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.arrow_back),
-              label: const Text('Kembali ke daftar')),
-      ]),
-    ));
+      ),
+    );
   }
+}
 
-  IconData _categoryIcon(String category) => switch (category) {
-        'Camping' => Icons.cabin_outlined,
-        'Tas Gunung' => Icons.backpack_outlined,
-        'Peralatan Masak' => Icons.outdoor_grill_outlined,
-        'Penerangan' => Icons.lightbulb_outline,
-        _ => Icons.hiking,
-      };
+class _EquipmentArtwork extends StatelessWidget {
+  const _EquipmentArtwork({required this.category});
+  final String category;
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, tint) = switch (category) {
+      'Camping' => (Icons.cabin_outlined, const Color(0xFFE5E9DC)),
+      'Tas Gunung' => (Icons.backpack_outlined, const Color(0xFFEDE4D8)),
+      'Peralatan Masak' => (
+          Icons.outdoor_grill_outlined,
+          const Color(0xFFF4E6D9)
+        ),
+      'Penerangan' => (Icons.lightbulb_outline, const Color(0xFFF3EBD0)),
+      _ => (Icons.hiking, Theme.of(context).colorScheme.primaryContainer),
+    };
+    return Container(
+      height: 196,
+      decoration:
+          BoxDecoration(color: tint, borderRadius: BorderRadius.circular(18)),
+      child:
+          Center(child: Icon(icon, size: 74, color: const Color(0xFF40533A))),
+    );
+  }
+}
+
+class _InfoTag extends StatelessWidget {
+  const _InfoTag(
+      {required this.icon, required this.label, this.positive = false});
+  final IconData icon;
+  final String label;
+  final bool positive;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(30),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon,
+            size: 16,
+            color:
+                positive ? const Color(0xFF347451) : colors.onSurfaceVariant),
+        const SizedBox(width: 6),
+        Text(label),
+      ]),
+    );
+  }
 }

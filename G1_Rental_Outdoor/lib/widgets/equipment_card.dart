@@ -1,94 +1,154 @@
 import 'package:flutter/material.dart';
 
 import '../models/equipment.dart';
+import '../utils/formatters.dart';
 
-/// Kartu alat yang digunakan ulang pada tampilan daftar, grid, dan panel lebar.
 class EquipmentCard extends StatelessWidget {
-  const EquipmentCard(
-      {super.key,
-      required this.equipment,
-      required this.onTap,
-      this.selected = false});
+  const EquipmentCard({
+    super.key,
+    required this.equipment,
+    required this.onTap,
+    this.selected = false,
+  });
 
   final Equipment equipment;
   final VoidCallback onTap;
   final bool selected;
-
-  String _formatPrice(double value) {
-    final digits = value.toStringAsFixed(0);
-    final result = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      if (i > 0 && (digits.length - i) % 3 == 0) result.write('.');
-      result.write(digits[i]);
-    }
-    return 'Rp$result / hari';
-  }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final available = equipment.isAvailable;
     return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
       clipBehavior: Clip.antiAlias,
-      color: selected ? colors.secondaryContainer : null,
+      elevation: selected ? 1 : 0,
+      color: selected ? colors.secondaryContainer : colors.surfaceContainerLow,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(14),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              CircleAvatar(
-                backgroundColor: colors.primaryContainer,
-                foregroundColor: colors.onPrimaryContainer,
-                child: Icon(_iconFor(equipment.category)),
-              ),
+              _CategoryMark(category: equipment.category),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(equipment.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 5),
-                    Text(equipment.category,
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(
+                      equipment.category.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            letterSpacing: 0.8,
+                            color: colors.onSurfaceVariant,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      equipment.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
                     const SizedBox(height: 8),
                     Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(_formatPrice(equipment.dailyRate),
-                              style: Theme.of(context).textTheme.labelLarge),
-                          Chip(
-                              visualDensity: VisualDensity.compact,
-                              avatar: Icon(
-                                  available
-                                      ? Icons.check_circle
-                                      : Icons.event_busy,
-                                  size: 16),
-                              label: Text(available ? 'Tersedia' : 'Disewa')),
-                        ]),
+                      spacing: 10,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          '${formatRupiah(equipment.dailyRate)} / hari',
+                          style:
+                              Theme.of(context).textTheme.labelLarge?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: colors.primary,
+                                  ),
+                        ),
+                        _AvailabilityLabel(available: available),
+                      ],
+                    ),
                   ],
                 ),
               ),
-              const SizedBox(width: 4),
-              const Icon(Icons.chevron_right),
+              const SizedBox(width: 6),
+              Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
             ],
           ),
         ),
       ),
     );
   }
+}
 
-  IconData _iconFor(String category) => switch (category) {
-        'Camping' => Icons.cabin_outlined,
-        'Tas Gunung' => Icons.backpack_outlined,
-        'Peralatan Masak' => Icons.outdoor_grill_outlined,
-        'Penerangan' => Icons.lightbulb_outline,
-        _ => Icons.hiking,
-      };
+class _CategoryMark extends StatelessWidget {
+  const _CategoryMark({required this.category});
+  final String category;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final (icon, background, foreground) = switch (category) {
+      'Camping' => (
+          Icons.cabin_outlined,
+          const Color(0xFFE5E9DC),
+          const Color(0xFF40533A)
+        ),
+      'Tas Gunung' => (
+          Icons.backpack_outlined,
+          const Color(0xFFEDE4D8),
+          const Color(0xFF785B3B)
+        ),
+      'Peralatan Masak' => (
+          Icons.outdoor_grill_outlined,
+          const Color(0xFFF4E6D9),
+          const Color(0xFF9A5B2E)
+        ),
+      'Penerangan' => (
+          Icons.lightbulb_outline,
+          const Color(0xFFF3EBD0),
+          const Color(0xFF826A28)
+        ),
+      _ => (Icons.hiking, colors.primaryContainer, colors.onPrimaryContainer),
+    };
+    return Container(
+      width: 68,
+      height: 68,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Icon(icon, color: foreground, size: 30),
+    );
+  }
+}
+
+class _AvailabilityLabel extends StatelessWidget {
+  const _AvailabilityLabel({required this.available});
+  final bool available;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(
+        available ? Icons.check_circle : Icons.schedule,
+        size: 14,
+        color: available ? const Color(0xFF347451) : colors.onSurfaceVariant,
+      ),
+      const SizedBox(width: 4),
+      Text(
+        available ? 'Tersedia' : 'Disewa',
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color:
+                  available ? const Color(0xFF347451) : colors.onSurfaceVariant,
+            ),
+      ),
+    ]);
+  }
 }

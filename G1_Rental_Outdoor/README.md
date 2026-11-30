@@ -1,6 +1,6 @@
 # Rimba Rental — Gate G1
 
-Aplikasi Flutter untuk melihat dan menyewakan perlengkapan kegiatan outdoor. Pengguna dapat melihat daftar alat, membuka detail, mencatat penyewaan, serta menambahkan alat baru. Data perlengkapan dan status penyewaan disimpan di memori selama aplikasi berjalan.
+Aplikasi Flutter untuk melihat dan menyewakan perlengkapan kegiatan outdoor. Pengguna dapat mencari dan menyaring daftar alat, membuka detail, mencatat penyewaan, serta menambahkan alat baru. Data perlengkapan dan status penyewaan disimpan di memori selama aplikasi berjalan.
 
 ## Alur utama
 

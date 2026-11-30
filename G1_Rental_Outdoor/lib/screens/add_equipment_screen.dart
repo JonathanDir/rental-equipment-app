@@ -54,11 +54,14 @@ class _AddEquipmentScreenState extends State<AddEquipmentScreen> {
               child: Form(
                   key: _formKey,
                   child: ListView(padding: const EdgeInsets.all(20), children: [
-                    Text('Lengkapi informasi alat',
-                        style: Theme.of(context).textTheme.headlineSmall),
+                    Text('Tambahkan ke katalog',
+                        style: Theme.of(context)
+                            .textTheme
+                            .headlineSmall
+                            ?.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 8),
                     const Text(
-                        'Item baru akan langsung tersedia di daftar selama aplikasi berjalan.'),
+                        'Masukkan informasi dasar perlengkapan. Item yang disimpan langsung tersedia di daftar.'),
                     const SizedBox(height: 24),
                     TextFormField(
                         controller: _nameController,
