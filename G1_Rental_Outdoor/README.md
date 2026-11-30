@@ -32,7 +32,9 @@ Untuk emulator Android, jalankan `flutter devices`, lalu gunakan ID perangkat ya
 
 ## Catatan verifikasi G1
 
-`flutter analyze` dan uji buka aplikasi perlu dicatat setelah dijalankan. Sebelum pengumpulan, uji alur sewa tiga kali, masukan kosong dan tidak valid, ponsel potret, ponsel landscape, jendela lebar/tablet, serta skala teks 150%. Jangan menandai pemeriksaan perangkat sebagai lulus sebelum benar-benar dicoba.
+**Sudah diperiksa:** `flutter analyze` bersih; `flutter run -d chrome` berhasil membuka aplikasi dan tersambung ke debug service. Build Chrome memakai folder sementara di drive F: karena drive C: hampir penuh.
+
+**Perlu diperiksa manual sebelum pengumpulan:** jalankan alur sewa tiga kali, coba masukan kosong dan tidak valid, lalu periksa ponsel potret, ponsel landscape, tablet/jendela lebar, dan skala teks 150%. Saya belum menandai pemeriksaan ukuran layar tersebut sebagai lulus karena perlu dilihat langsung pada emulator atau Chrome responsive mode.
 
 ## Bug dan cara menemukannya
 
